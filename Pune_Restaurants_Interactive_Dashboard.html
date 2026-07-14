@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pune Restaurant Digital Opportunity Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --terracotta:#B85042;
+    --terracotta-dark:#7A3329;
+    --terracotta-light:#F0DCD5;
+    --sage:#A7BEAE;
+    --sage-dark:#5F7A6E;
+    --cream:#F7F3EF;
+    --card:#FFFFFF;
+    --charcoal:#2B2320;
+    --muted:#746A63;
+    --gold:#D9A441;
+    --border:#EDE6E0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--cream);
+    color:var(--charcoal);
+    padding:0 0 3rem 0;
+  }
+  h1,h2,h3{ font-family:'Fraunces',serif; }
+
+  /* HERO */
+  .hero{
+    background: var(--terracotta-dark);
+    background-image: radial-gradient(circle at 88% -10%, rgba(184,80,66,0.55) 0%, transparent 45%);
+    color:#fff;
+    padding:2.6rem 3rem 2.2rem 3rem;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-eyebrow{
+    font-size:0.72rem; letter-spacing:0.14em; font-weight:600; text-transform:uppercase;
+    color:var(--gold); margin-bottom:0.6rem;
+  }
+  .hero h1{ font-size:2.2rem; font-weight:700; margin-bottom:0.35rem; }
+  .hero p{ color:#F0DCD5; font-style:italic; font-size:1rem; max-width:560px; }
+  .hero-plate{
+    position:absolute; right:3rem; top:50%; transform:translateY(-50%);
+    width:150px; height:150px;
+  }
+  @media (max-width:900px){ .hero-plate{ display:none; } }
+
+  /* LAYOUT */
+  .wrap{ max-width:1280px; margin:0 auto; padding:0 3rem; }
+  .section-title{ font-size:1.35rem; font-weight:700; color:var(--terracotta-dark); margin:2.2rem 0 0.3rem 0; }
+  .section-sub{ font-size:0.85rem; color:var(--muted); font-style:italic; margin-bottom:1.1rem; }
+
+  /* FILTER PILLS */
+  .filters{ display:flex; gap:0.5rem; flex-wrap:wrap; margin:1.4rem 0 0 0; }
+  .pill{
+    padding:0.45rem 1rem; border-radius:100px; border:1.5px solid var(--border);
+    background:#fff; font-size:0.85rem; font-weight:600; color:var(--muted);
+    cursor:pointer; transition:all .15s ease; user-select:none;
+  }
+  .pill:hover{ border-color:var(--terracotta); color:var(--terracotta); }
+  .pill.active{ background:var(--terracotta); border-color:var(--terracotta); color:#fff; }
+
+  /* KPI CARDS */
+  .kpi-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-top:1.3rem; }
+  .kpi{
+    background:var(--card); border-radius:14px; padding:1.3rem 1.4rem;
+    box-shadow:0 2px 10px rgba(43,35,32,0.06);
+  }
+  .kpi .num{ font-family:'Fraunces',serif; font-size:2.1rem; font-weight:700; color:var(--terracotta); line-height:1; }
+  .kpi .num.sage{ color:var(--sage-dark); }
+  .kpi .label{ font-size:0.8rem; color:var(--muted); margin-top:0.4rem; }
+
+  /* CHART GRID */
+  .chart-grid{ display:grid; grid-template-columns:1.1fr 1.4fr; gap:1rem; margin-top:0.5rem; }
+  .card{
+    background:var(--card); border-radius:14px; padding:1.3rem 1.4rem 1rem 1.4rem;
+    box-shadow:0 2px 10px rgba(43,35,32,0.06);
+  }
+  .card h3{ font-size:1rem; color:var(--terracotta-dark); margin-bottom:0.8rem; font-weight:700;}
+  .donut-wrap{ position:relative; height:230px; display:flex; align-items:center; justify-content:center; }
+  .donut-center{ position:absolute; text-align:center; pointer-events:none; }
+  .donut-center .pct{ font-family:'Fraunces',serif; font-size:2rem; font-weight:700; color:var(--terracotta); }
+  .donut-center .lab{ font-size:0.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;}
+
+  /* INSIGHT STRIP */
+  .insight-strip{
+    background:var(--sage); color:#fff; border-radius:14px; padding:1rem 1.4rem;
+    margin-top:1rem; font-size:0.92rem; line-height:1.5;
+  }
+  .insight-strip b{ font-weight:700; }
+
+  /* OPPORTUNITY LEADERBOARD */
+  .leaderboard{ margin-top:0.5rem; }
+  .lb-row{
+    display:grid; grid-template-columns:2.2rem 1fr auto auto auto; align-items:center;
+    gap:0.8rem; padding:0.7rem 0.3rem; border-bottom:1px solid var(--border);
+  }
+  .lb-row:last-child{ border-bottom:none; }
+  .lb-rank{
+    width:2rem; height:2rem; border-radius:50%; background:var(--terracotta-light);
+    color:var(--terracotta-dark); font-weight:700; font-size:0.85rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .lb-rank.top3{ background:var(--gold); color:#fff; }
+  .lb-name{ font-weight:600; font-size:0.92rem; }
+  .lb-area{ font-size:0.78rem; color:var(--muted); }
+  .lb-rating{ font-size:0.85rem; font-weight:700; color:var(--terracotta); white-space:nowrap; }
+  .lb-score{ font-size:0.78rem; color:var(--sage-dark); font-weight:600; white-space:nowrap;}
+  .empty-note{ color:var(--muted); font-size:0.88rem; padding:1rem 0.3rem; font-style:italic; }
+
+  /* TABLE */
+  .table-controls{ display:flex; gap:0.7rem; margin:1.2rem 0 0.8rem 0; align-items:center; flex-wrap:wrap; }
+  .search{
+    flex:1; min-width:220px; padding:0.55rem 0.9rem; border-radius:10px; border:1.5px solid var(--border);
+    font-size:0.88rem; font-family:'Inter',sans-serif;
+  }
+  .search:focus{ outline:none; border-color:var(--terracotta); }
+  table{ width:100%; border-collapse:collapse; background:var(--card); border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(43,35,32,0.06); }
+  thead th{
+    background:var(--terracotta-dark); color:#fff; text-align:left; padding:0.75rem 0.9rem;
+    font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; cursor:pointer; user-select:none;
+    font-weight:600;
+  }
+  thead th:hover{ background:var(--terracotta); }
+  thead th.sorted::after{ content:" ▾"; font-size:0.7rem; }
+  tbody td{ padding:0.65rem 0.9rem; font-size:0.85rem; border-bottom:1px solid var(--border); }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:#FBF8F6; }
+  .rating-badge{ font-weight:700; color:var(--terracotta); }
+  .maps-link{
+    color:var(--terracotta); text-decoration:none; font-size:0.8rem; font-weight:600;
+    border:1px solid var(--terracotta); border-radius:8px; padding:0.25rem 0.6rem; white-space:nowrap;
+  }
+  .maps-link:hover{ background:var(--terracotta); color:#fff; }
+  select.status-select{
+    padding:0.35rem 0.5rem; border-radius:8px; border:1.5px solid var(--border);
+    font-size:0.8rem; font-family:'Inter',sans-serif; font-weight:600; cursor:pointer;
+    background:#fff; color:var(--muted);
+  }
+  select.status-select.yes{ color:var(--sage-dark); border-color:var(--sage); }
+  select.status-select.no{ color:var(--terracotta); border-color:var(--terracotta); }
+  .table-footer{ font-size:0.78rem; color:var(--muted); margin-top:0.6rem; text-align:right;}
+
+  footer{ text-align:center; color:var(--muted); font-size:0.78rem; margin-top:2.5rem; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">Digital Growth Opportunity · Pune Restaurants</div>
+  <h1>Restaurant Digital Opportunity Dashboard</h1>
+  <p>50 restaurants across 5 Pune neighborhoods, live-filtered and scored to find who needs a website most.</p>
+  <svg class="hero-plate" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="48" stroke="#F0DCD5" stroke-width="1.5" opacity="0.5"/>
+    <circle cx="50" cy="50" r="36" stroke="#F0DCD5" stroke-width="1.5" opacity="0.35"/>
+    <circle cx="50" cy="50" r="3" fill="#D9A441"/>
+  </svg>
+</div>
+
+<div class="wrap">
+
+  <div class="filters" id="filters"></div>
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <div class="section-title">Website Status &amp; Rating Spread</div>
+  <div class="section-sub">Mark each business Yes/No in the table below — this donut and every KPI updates live.</div>
+  <div class="chart-grid">
+    <div class="card">
+      <h3>Website Presence</h3>
+      <div class="donut-wrap">
+        <canvas id="donutChart"></canvas>
+        <div class="donut-center"><div class="pct" id="donutPct">—</div><div class="lab">No Website</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Rating Distribution</h3>
+      <canvas id="ratingChart" height="105"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-strip" id="insightStrip"></div>
+
+  <div class="section-title">Area-Wise Comparison</div>
+  <div class="section-sub">Average rating and review volume, filtered to your current selection.</div>
+  <div class="card">
+    <canvas id="areaChart" height="90"></canvas>
+  </div>
+
+  <div class="section-title">Top Opportunity List</div>
+  <div class="section-sub">Highest-value targets — strong rating × review volume, confirmed with <b>no website</b>.</div>
+  <div class="card leaderboard" id="leaderboard"></div>
+
+  <div class="section-title">Full Business Dataset</div>
+  <div class="section-sub">Click a column header to sort. Search by name or area. Set website status per business — it's saved automatically.</div>
+  <div class="table-controls">
+    <input class="search" id="searchBox" placeholder="Search by name, area, or category…">
+  </div>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th data-col="name">Name</th>
+        <th data-col="area">Area</th>
+        <th data-col="rating">Rating</th>
+        <th data-col="reviews">Reviews</th>
+        <th data-col="score">Opp. Score</th>
+        <th data-col="website">Website?</th>
+        <th>Maps</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  </div>
+  <div class="table-footer" id="tableFooter"></div>
+
+  <footer>Google Maps Business Analysis — Restaurants in Pune · Data collected via Google Maps, July 2026</footer>
+</div>
+
+<script>
+const DATA = [{"name": "The Sassy Spoon", "category": "Restaurant", "area": "Koregaon Park", "rating": 4.4, "reviews": 7897, "phone": "+91 76662 22111", "address": "Sanskriti Lifestyle, Lane No. 7, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJf25TjgfBwjsRltOx6_TA7mc"}, {"name": "The Camden Lane", "category": "Cafe/Restaurant", "area": "Koregaon Park", "rating": 4.2, "reviews": 840, "phone": "+91 77579 42396", "address": "Lane E, Ragvilas Society, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ7wZfka_BwjsRw27WxqaMyLg"}, {"name": "Thyme & Whisk", "category": "Restaurant", "area": "Koregaon Park", "rating": 4.5, "reviews": 1702, "phone": "+91 88505 45057", "address": "Jewel Square mall, Vasani Nagar, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJRfUBMYvBwjsRuacFhsVaVbw"}, {"name": "TSUKI : Asian Restaurant", "category": "Restaurant", "area": "Koregaon Park", "rating": 4.6, "reviews": 1050, "phone": "+91 91721 14339", "address": "7, A Lane, Ashok Chakra Society, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJw3mzMdzBwjsRnl0VghkVCaI"}, {"name": "Pimlico", "category": "Restaurant/Bar", "area": "Koregaon Park", "rating": 4.2, "reviews": 4438, "phone": "+91 99228 74406", "address": "Lane No. 6, Ashok Chakra Society, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ3WkyhaXBwjsRYlfZ7BwKdsQ"}, {"name": "Glint By Plunge", "category": "Vegetarian Restaurant", "area": "Koregaon Park", "rating": 4.3, "reviews": 298, "phone": "+91 84219 93035", "address": "Jewel Square mall, Vasani Nagar, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJtfRvFJvBwjsRTUf8ZYu6C6w"}, {"name": "Malaka Spice", "category": "Thai/Asian Restaurant", "area": "Koregaon Park", "rating": 4.3, "reviews": 9299, "phone": "+91 75070 11226", "address": "Siddharth Chambers, off North Main Road, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJzbJD9AbBwjsRMwXmv89DBlY"}, {"name": "Boteco Tapas Bar & Grill", "category": "Brazilian Restaurant", "area": "Koregaon Park", "rating": 4.4, "reviews": 1941, "phone": "+91 91587 49997", "address": "302, Power Plaza, Lane No. 7, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJxVVi7QfBwjsRkqShg1Swfww"}, {"name": "The Daily All Day Pune", "category": "European Restaurant/Bar", "area": "Koregaon Park", "rating": 4.4, "reviews": 4944, "phone": "+91 88882 62800", "address": "Lane No. 7, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ4X7i8wfBwjsRv8rWlKuJQvc"}, {"name": "Toscano Pune Koregaon Park", "category": "Italian Restaurant", "area": "Koregaon Park", "rating": 4.5, "reviews": 2167, "phone": "+91 95296 57901", "address": "S Main Rd, Koregaon Park, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJUWi0bNvBwjsR00kDgg9E8cQ"}, {"name": "The Coriander Leaf", "category": "North Indian Restaurant", "area": "Kothrud", "rating": 4.2, "reviews": 2548, "phone": "+91 75194 00400", "address": "Rambaug Colony, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJN2KvYP-_wjsRx7BTiBkmbp8"}, {"name": "Bacharika Kitchen & Bar", "category": "Restaurant/Bar", "area": "Kothrud", "rating": 4.1, "reviews": 2395, "phone": "+91 91122 98742", "address": "11 Mayur Colony, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ9xxcR0y_wjsR0bh3_NBpDRk"}, {"name": "Barometer", "category": "Indian Restaurant", "area": "Kothrud", "rating": 4.5, "reviews": 9179, "phone": "Not Listed", "address": "Chintaman Pride, City Pride Road, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ5U40Euq_wjsRwCa7gEqSvpw"}, {"name": "A\u00e7ai Kothrud", "category": "Restaurant", "area": "Kothrud", "rating": 4.3, "reviews": 311, "phone": "+91 91721 70099", "address": "Gokhale Business Bay, opp. City Pride, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJiV69hm6_wjsRX5O5UTmcVeI"}, {"name": "Spice Garden", "category": "North Indian Restaurant", "area": "Kothrud", "rating": 4, "reviews": 3021, "phone": "+91 98813 77756", "address": "Rambaug Colony, Tulaja Bhavani Temple Road, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJFezwYLy_wjsRrdl_N9l4lQg"}, {"name": "Code The Speakeasy Bar", "category": "Bar/Restaurant", "area": "Kothrud", "rating": 4.1, "reviews": 4494, "phone": "+91 96642 87704", "address": "1st Floor, Rahul Complex, Paud Rd, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJKUifyE2-wjsRbKTi1KZLt9o"}, {"name": "Le Petit Amour", "category": "French Bistro/Cafe", "area": "Kothrud", "rating": 4.3, "reviews": 1919, "phone": "+91 72197 49018", "address": "12, Damodar Villa, Warje Malwadi Rd, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJncFZGcG_wjsRDmgkQuE68HQ"}, {"name": "Garden Court Restaurant", "category": "Restaurant", "area": "Kothrud", "rating": 4, "reviews": 7580, "phone": "+91 80078 75999", "address": "76, NDA Rd, Bhusari Colony, Kothrud, Pune, Maharashtra 411029", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJq7lgu7e_wjsR7rpquYesjcU"}, {"name": "Maskawala & Co.", "category": "Restaurant/Cafe", "area": "Kothrud", "rating": 4.3, "reviews": 2788, "phone": "+91 77095 21275", "address": "Saket Society, Kothrud, Pune, Maharashtra 411038", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJC_Yt1eS_wjsRA46mTW50G_8"}, {"name": "Gather", "category": "Restaurant/Cocktail Bar", "area": "Kothrud", "rating": 4.8, "reviews": 1534, "phone": "+91 86004 44284", "address": "153/A, Senapati Bapat Rd, Shivajinagar, Pune, Maharashtra 411004", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJQ60Kha6_wjsRqKfGUWe5blQ"}, {"name": "Atmosphere 6 (Viman Nagar)", "category": "Bar & Grill/Lounge", "area": "Viman Nagar", "rating": 4.1, "reviews": 10532, "phone": "+91 92840 26859", "address": "Sky Max Mall, Viman Nagar Rd, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJfXPobEfBwjsR7vOtfjTMxJg"}, {"name": "Tales & Spirits Viman Nagar", "category": "Restaurant/Bar", "area": "Viman Nagar", "rating": 4.4, "reviews": 1905, "phone": "+91 74474 47750", "address": "101 Clover Corner, Viman Nagar Rd, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJPcRvWZjBwjsRg19s6L8myOc"}, {"name": "Ventana - All Day Diner", "category": "Restaurant", "area": "Viman Nagar", "rating": 4.6, "reviews": 675, "phone": "+91 84839 99523", "address": "3rd floor, Turning Point 2, Viman Nagar, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJg4kYqDPBwjsRu2Su5hrfIUg"}, {"name": "Copper Chimney, Viman Nagar", "category": "North Indian Restaurant", "area": "Viman Nagar", "rating": 4.7, "reviews": 10416, "phone": "+91 82919 26919", "address": "3rd Floor, Phoenix Marketcity, Viman Nagar Rd, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJw-y8a0HBwjsRHevGyiHPZM8"}, {"name": "LOVA - By Escada", "category": "Fine Dining/Asian", "area": "Viman Nagar", "rating": 4.4, "reviews": 3276, "phone": "+91 75594 87656", "address": "4th Floor, Viman Nagar Ave 2, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJmwiHjtDBwjsRYd8hHAFkEKQ"}, {"name": "Ishaara", "category": "Indian Restaurant", "area": "Viman Nagar", "rating": 4.5, "reviews": 1208, "phone": "+91 86579 40137", "address": "2nd Floor, Phoenix Marketcity, Viman Nagar Rd, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJARsI_ObBwjsRw_8ravHVVMU"}, {"name": "Klinq Pune", "category": "Restaurant", "area": "Viman Nagar", "rating": 4.6, "reviews": 2765, "phone": "+91 91122 12057", "address": "5th floor, Town Square, New Airport Rd, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJmWSLqlLBwjsROQozbw9S5ls"}, {"name": "24K Kraft Brewzz, Viman Nagar", "category": "Brewery/Lounge Bar", "area": "Viman Nagar", "rating": 4.6, "reviews": 1500, "phone": "+91 82352 42424", "address": "Vascon building, Platinum Square, Pune Nagar Rd, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJz2vWaMXBwjsRwo0y9p6Efw8"}, {"name": "Where Else Diner & Bar", "category": "Restaurant/Cafe", "area": "Viman Nagar", "rating": 4.4, "reviews": 2091, "phone": "+91 84548 38648", "address": "Villa #18, Gulmohar Galaxy, Viman Nagar, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ-dgKbEfBwjsRoPWpgwzd0zs"}, {"name": "Ocean Darbar", "category": "Seafood Restaurant", "area": "Viman Nagar", "rating": 4.8, "reviews": 1602, "phone": "+91 90907 74343", "address": "First Floor, Sky Cruise, Konark Nagar Rd, Pune, Maharashtra 411014", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJA-tV6ZbBwjsRoShP4peQ4K4"}, {"name": "Circuit House", "category": "Restaurant/Lounge Bar", "area": "Baner", "rating": 4.3, "reviews": 2795, "phone": "+91 70587 56269", "address": "Laxman Nagar, Baner, Pune, Maharashtra 411045", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJQ-8lurK5wjsRiW9U9aar7dI"}, {"name": "The Rustle Nest", "category": "Bistro", "area": "Baner", "rating": 4.2, "reviews": 1992, "phone": "+91 70309 90044", "address": "Plot No. 5, Baner Rd, Baner, Pune, Maharashtra 411045", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJQWLGC3i_wjsRTyvT7I9gp3s"}, {"name": "The Urban Foundry, Baner", "category": "Bar/Indian Restaurant", "area": "Baner", "rating": 4.3, "reviews": 9666, "phone": "+91 89830 01155", "address": "1, Balewadi High St, Baner, Pune, Maharashtra 411045", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJMeLr2TS5wjsRQsEZi9dyUbI"}, {"name": "Yeti - The Himalayan Kitchen, Baner", "category": "Restaurant", "area": "Baner", "rating": 4.4, "reviews": 1236, "phone": "+91 70305 55077", "address": "First Floor, Atria Building, Baner Rd, Pune, Maharashtra 411069", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJr2EHZx6_wjsRfVCzUmDZbu4"}, {"name": "Elephant and Co. Baner", "category": "Bar/Restaurant", "area": "Baner", "rating": 4.3, "reviews": 3793, "phone": "+91 90281 04800", "address": "Sai Heritage, Baner Rd, Baner, Pune, Maharashtra 411045", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ7Re85I-_wjsRJiczj2n1PtU"}, {"name": "24K Kraft Brewzz | Balewadi High Street", "category": "Brewery/Rooftop Restaurant", "area": "Baner", "rating": 4.7, "reviews": 9368, "phone": "+91 91456 32424", "address": "10th floor, Vasudha V-18, Balewadi High St, Pune, Maharashtra 411045", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJfdT_24W5wjsROFv4o7MjAEc"}, {"name": "Masala Mehfil", "category": "Restaurant", "area": "Baner", "rating": 4.6, "reviews": 1016, "phone": "+91 89567 40495", "address": "Solitaire Business Hub, Balewadi High St, Pune, Maharashtra 411045", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ6X0bdxC_wjsRLeMmQUF20jI"}, {"name": "URBO Kitchen & Bar, Pune", "category": "Restaurant/Pub", "area": "Baner", "rating": 4.3, "reviews": 7207, "phone": "+91 88288 38826", "address": "16th Floor, Yashada Business Zone, Baner, Pune, Maharashtra 411069", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJPc5rT8m-wjsR_B5prsZ_j7Y"}, {"name": "Gulmohar Bar & Curryhouse", "category": "North Indian Restaurant", "area": "Baner", "rating": 4.1, "reviews": 1138, "phone": "+91 91121 99995", "address": "Kapil Malhar, Baner, Pune, Maharashtra 411069", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJSRiJm2e_wjsRmJe1BMu8VQM"}, {"name": "FLOW - All Day Bar", "category": "Cocktail Bar/Restaurant", "area": "Baner", "rating": 4.5, "reviews": 422, "phone": "+91 86001 41639", "address": "The Mint, Baner Rd, Baner, Pune, Maharashtra 411069", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ9SEdRCi_wjsRQepHYm4ZL-Q"}, {"name": "The Rooftop Project (TRP)", "category": "Restaurant/Bar", "area": "Camp", "rating": 4.1, "reviews": 2500, "phone": "+91 96073 84000", "address": "6th floor, Tej House, MG Road, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ5RplxcjBwjsRxv1IDNxxhRI"}, {"name": "11 East Street Cafe", "category": "Cafe/Bar", "area": "Camp", "rating": 4, "reviews": 4089, "phone": "+91 99606 17811", "address": "Virvani Plaza, 11, East St, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJsXtGIhHBwjsRejN40S5g2vc"}, {"name": "1000 Oaks", "category": "North Indian Restaurant", "area": "Camp", "rating": 4.2, "reviews": 5487, "phone": "+91 20 2634 3194", "address": "2417, East St, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJF8dkS0jAwjsR_VHmnnqQdas"}, {"name": "Persian Darbar Pune", "category": "Persian Restaurant", "area": "Camp", "rating": 4.2, "reviews": 4098, "phone": "+91 91756 23047", "address": "Wellesley Road, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ97UStsXBwjsRCIwk_PK6-_k"}, {"name": "George Restaurant", "category": "North Indian Restaurant", "area": "Camp", "rating": 4.1, "reviews": 17376, "phone": "+91 20 6602 0121", "address": "2436, General Thimayya Road, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJE1H1p0_AwjsRtBVB5YyT9XE"}, {"name": "Grand Dilli Darbar Camp", "category": "Indian Restaurant", "area": "Camp", "rating": 4.2, "reviews": 4221, "phone": "+91 91720 80002", "address": "827, Bootee St, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJw-8T59TBwjsRCF6gLN4u1NI"}, {"name": "Ba ba reeba", "category": "Restaurant", "area": "Camp", "rating": 4.6, "reviews": 224, "phone": "+91 72196 94001", "address": "18th Floor, Boulevard Towers, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJWR1mRW_BwjsRqGfQacfvWPo"}, {"name": "Discover Effingut Bistro Camp", "category": "Brewpub/Bistro", "area": "Camp", "rating": 4.2, "reviews": 582, "phone": "+91 76200 38888", "address": "East Street, Hulshur, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ47ijrlnBwjsRCXkc0S7t4yo"}, {"name": "RamKrishna Restaurant", "category": "South Indian Restaurant", "area": "Camp", "rating": 4.3, "reviews": 14519, "phone": "+91 98344 03738", "address": "6, Moledina Rd, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJwVUW40_AwjsR_FrcP-ZjKQQ"}, {"name": "Uncle's Chinese", "category": "Chinese Restaurant", "area": "Camp", "rating": 4.6, "reviews": 984, "phone": "+91 81800 52400", "address": "601, Sachapir St, Camp, Pune, Maharashtra 411001", "maps": "https://www.google.com/maps/place/?q=place_id:ChIJ5dXFDAvBwjsRiy0YK5yXjZQ"}];
+
+// Opportunity score = rating * log10(reviews+1), same formula as workbook
+DATA.forEach(d => { d.score = Math.round(d.rating * Math.log10(d.reviews + 1) * 100) / 100; });
+
+const COLORS = {
+  terracotta: '#B85042', terracottaDark:'#7A3329', sage:'#A7BEAE', sageDark:'#5F7A6E',
+  gold:'#D9A441', muted:'#746A63', border:'#EDE6E0'
+};
+
+let statusMap = {};       // name -> 'yes' | 'no' | 'unverified'
+let activeArea = 'All';
+let sortCol = 'score', sortDir = 'desc';
+let searchTerm = '';
+
+const AREAS = ['All', ...Array.from(new Set(DATA.map(d => d.area)))];
+
+// ---------- Persistent storage (per-user) ----------
+async function loadStatuses(){
+  try{
+    const res = await window.storage.list('website:');
+    if(res && res.keys){
+      for(const k of res.keys){
+        try{
+          const item = await window.storage.get(k);
+          if(item){ statusMap[k.replace('website:','')] = item.value; }
+        }catch(e){}
+      }
+    }
+  }catch(e){ /* no storage available or empty */ }
+  DATA.forEach(d => { if(!statusMap[d.name]) statusMap[d.name] = 'unverified'; });
+}
+async function saveStatus(name, value){
+  statusMap[name] = value;
+  try{ await window.storage.set('website:' + name, value); }catch(e){}
+  renderAll();
+}
+
+// ---------- Filters ----------
+function filteredData(){
+  return DATA.filter(d => {
+    if(activeArea !== 'All' && d.area !== activeArea) return false;
+    if(searchTerm){
+      const t = searchTerm.toLowerCase();
+      if(!d.name.toLowerCase().includes(t) && !d.area.toLowerCase().includes(t) && !d.category.toLowerCase().includes(t)) return false;
+    }
+    return true;
+  });
+}
+
+function renderFilters(){
+  const el = document.getElementById('filters');
+  el.innerHTML = '';
+  AREAS.forEach(a => {
+    const p = document.createElement('div');
+    p.className = 'pill' + (a === activeArea ? ' active' : '');
+    p.textContent = a;
+    p.onclick = () => { activeArea = a; renderAll(); };
+    el.appendChild(p);
+  });
+}
+
+function renderKPIs(){
+  const rows = filteredData();
+  const n = rows.length;
+  const avgRating = n ? (rows.reduce((s,d)=>s+d.rating,0)/n) : 0;
+  const avgReviews = n ? Math.round(rows.reduce((s,d)=>s+d.reviews,0)/n) : 0;
+  const noSite = rows.filter(d => statusMap[d.name] === 'no').length;
+  const yesSite = rows.filter(d => statusMap[d.name] === 'yes').length;
+  const verified = noSite + yesSite;
+  const pct = verified ? Math.round((noSite/verified)*100) : null;
+
+  const el = document.getElementById('kpiRow');
+  el.innerHTML = `
+    <div class="kpi"><div class="num">${n}</div><div class="label">Businesses Shown</div></div>
+    <div class="kpi"><div class="num">${avgRating.toFixed(2)} ★</div><div class="label">Average Rating</div></div>
+    <div class="kpi"><div class="num sage">${avgReviews.toLocaleString()}</div><div class="label">Avg. Reviews / Business</div></div>
+    <div class="kpi"><div class="num">${pct === null ? '—' : pct + '%'}</div><div class="label">${verified ? 'Verified, No Website' : 'No verifications yet'}</div></div>
+  `;
+}
+
+let donutChart, ratingChart, areaChart;
+
+function renderDonut(){
+  const rows = filteredData();
+  const no = rows.filter(d => statusMap[d.name]==='no').length;
+  const yes = rows.filter(d => statusMap[d.name]==='yes').length;
+  const unverified = rows.length - no - yes;
+  const ctx = document.getElementById('donutChart');
+  const pctEl = document.getElementById('donutPct');
+  const verified = no + yes;
+  pctEl.textContent = verified ? Math.round((no/verified)*100) + '%' : '—';
+
+  const dataVals = [no, yes, unverified];
+  const labels = ['No Website', 'Has Website', 'To Verify'];
+  const colors = [COLORS.terracotta, COLORS.sage, '#E4DDD6'];
+
+  if(donutChart) donutChart.destroy();
+  donutChart = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:dataVals, backgroundColor:colors, borderWidth:2, borderColor:'#fff' }] },
+    options:{
+      cutout:'72%',
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ family:'Inter', size:11 }, color: COLORS.muted } } }
+    }
+  });
+}
+
+function renderRatingChart(){
+  const rows = filteredData();
+  const buckets = {'4.0–4.2':0,'4.3–4.5':0,'4.6–4.8':0};
+  rows.forEach(d=>{
+    if(d.rating<=4.2) buckets['4.0–4.2']++;
+    else if(d.rating<=4.5) buckets['4.3–4.5']++;
+    else buckets['4.6–4.8']++;
+  });
+  const ctx = document.getElementById('ratingChart');
+  if(ratingChart) ratingChart.destroy();
+  ratingChart = new Chart(ctx, {
+    type:'bar',
+    data:{ labels:Object.keys(buckets), datasets:[{ data:Object.values(buckets), backgroundColor: COLORS.terracotta, borderRadius:6, maxBarThickness:70 }] },
+    options:{
+      plugins:{ legend:{display:false}, tooltip:{enabled:true} },
+      scales:{
+        y:{ beginAtZero:true, grid:{ color:'#F0EBE6' }, ticks:{ color: COLORS.muted, font:{family:'Inter',size:11} } },
+        x:{ grid:{ display:false }, ticks:{ color: COLORS.muted, font:{family:'Inter',size:11} } }
+      }
+    }
+  });
+}
+
+function renderAreaChart(){
+  const rows = filteredData();
+  const byArea = {};
+  rows.forEach(d=>{
+    byArea[d.area] = byArea[d.area] || {ratings:[], reviews:[]};
+    byArea[d.area].ratings.push(d.rating);
+    byArea[d.area].reviews.push(d.reviews);
+  });
+  const labels = Object.keys(byArea);
+  const avgRatings = labels.map(a => (byArea[a].ratings.reduce((s,v)=>s+v,0)/byArea[a].ratings.length));
+  const avgReviews = labels.map(a => Math.round(byArea[a].reviews.reduce((s,v)=>s+v,0)/byArea[a].reviews.length));
+
+  const ctx = document.getElementById('areaChart');
+  if(areaChart) areaChart.destroy();
+  areaChart = new Chart(ctx, {
+    data:{
+      labels,
+      datasets:[
+        { type:'bar', label:'Avg Rating', data:avgRatings, backgroundColor: COLORS.terracotta, yAxisID:'y', borderRadius:5, maxBarThickness:50 },
+        { type:'bar', label:'Avg Reviews', data:avgReviews, backgroundColor: COLORS.sageDark, yAxisID:'y1', borderRadius:5, maxBarThickness:50 },
+      ]
+    },
+    options:{
+      plugins:{ legend:{ position:'top', labels:{ color:COLORS.muted, font:{family:'Inter',size:11} } } },
+      scales:{
+        y:{ position:'left', min:0, max:5, title:{display:true, text:'Avg Rating', color:COLORS.muted, font:{size:10}}, grid:{color:'#F0EBE6'}, ticks:{color:COLORS.muted} },
+        y1:{ position:'right', beginAtZero:true, title:{display:true, text:'Avg Reviews', color:COLORS.muted, font:{size:10}}, grid:{display:false}, ticks:{color:COLORS.muted} },
+        x:{ grid:{display:false}, ticks:{color:COLORS.muted} }
+      }
+    }
+  });
+}
+
+function renderInsight(){
+  const rows = filteredData();
+  if(!rows.length){ document.getElementById('insightStrip').innerHTML = 'No businesses match this filter.'; return; }
+  const camp = rows.filter(d=>d.area==='Camp');
+  const maxRev = rows.reduce((a,b)=> a.reviews>b.reviews?a:b);
+  const minRev = rows.reduce((a,b)=> a.reviews<b.reviews?a:b);
+  document.getElementById('insightStrip').innerHTML =
+    `<b>Visibility gap:</b> ${maxRev.name} (${maxRev.area}) has ${maxRev.reviews.toLocaleString()} reviews vs. ${minRev.name}'s ${minRev.reviews.toLocaleString()} — a ${Math.round(maxRev.reviews/minRev.reviews)}× difference within the current selection. Businesses with a strong rating but low review count are usually the best-fit website prospects.`;
+}
+
+function renderLeaderboard(){
+  const rows = filteredData().filter(d => statusMap[d.name] === 'no').sort((a,b)=>b.score-a.score).slice(0,10);
+  const el = document.getElementById('leaderboard');
+  if(!rows.length){
+    el.innerHTML = `<div class="empty-note">No businesses marked "No Website" yet in this filter. Set statuses in the table below to populate this list.</div>`;
+    return;
+  }
+  el.innerHTML = rows.map((d,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i<3?'top3':''}">${i+1}</div>
+      <div><div class="lb-name">${d.name}</div><div class="lb-area">${d.area}</div></div>
+      <div class="lb-rating">${d.rating} ★</div>
+      <div class="lb-rating" style="color:${COLORS.sageDark}">${d.reviews.toLocaleString()} rev</div>
+      <div class="lb-score">Score ${d.score}</div>
+    </div>
+  `).join('');
+}
+
+function sortRows(rows){
+  const dir = sortDir === 'asc' ? 1 : -1;
+  return rows.slice().sort((a,b)=>{
+    let av = a[sortCol], bv = b[sortCol];
+    if(sortCol === 'website'){ av = statusMap[a.name]; bv = statusMap[b.name]; }
+    if(typeof av === 'string') return av.localeCompare(bv) * dir;
+    return (av - bv) * dir;
+  });
+}
+
+function renderTable(){
+  let rows = sortRows(filteredData());
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = rows.map(d => {
+    const status = statusMap[d.name] || 'unverified';
+    return `
+    <tr>
+      <td>${d.name}</td>
+      <td>${d.area}</td>
+      <td><span class="rating-badge">${d.rating} ★</span></td>
+      <td>${d.reviews.toLocaleString()}</td>
+      <td>${d.score}</td>
+      <td>
+        <select class="status-select ${status==='yes'?'yes':status==='no'?'no':''}" data-name="${d.name.replace(/"/g,'&quot;')}">
+          <option value="unverified" ${status==='unverified'?'selected':''}>To Verify</option>
+          <option value="yes" ${status==='yes'?'selected':''}>Yes</option>
+          <option value="no" ${status==='no'?'selected':''}>No</option>
+        </select>
+      </td>
+      <td><a class="maps-link" href="${d.maps}" target="_blank" rel="noopener">Open ↗</a></td>
+    </tr>`;
+  }).join('');
+
+  document.querySelectorAll('.status-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      saveStatus(e.target.getAttribute('data-name'), e.target.value);
+    });
+  });
+
+  document.getElementById('tableFooter').textContent = `Showing ${rows.length} of ${DATA.length} businesses`;
+
+  document.querySelectorAll('thead th[data-col]').forEach(th=>{
+    th.classList.toggle('sorted', th.getAttribute('data-col') === sortCol);
+  });
+}
+
+function renderAll(){
+  renderFilters();
+  renderKPIs();
+  renderDonut();
+  renderRatingChart();
+  renderAreaChart();
+  renderInsight();
+  renderLeaderboard();
+  renderTable();
+}
+
+document.querySelectorAll('thead th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.getAttribute('data-col');
+    if(sortCol === col){ sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
+    else { sortCol = col; sortDir = 'desc'; }
+    renderTable();
+  });
+});
+
+document.getElementById('searchBox').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  renderKPIs(); renderDonut(); renderRatingChart(); renderAreaChart(); renderInsight(); renderLeaderboard(); renderTable();
+});
+
+(async function init(){
+  await loadStatuses();
+  renderAll();
+})();
+</script>
+</body>
+</html>
